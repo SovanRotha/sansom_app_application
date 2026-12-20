@@ -1,7 +1,8 @@
 import type { Href } from "expo-router";
 import type { IconName } from "@/components/ui";
+import type { AppControl } from "./app-status";
 
-export type Feature = { label: string; icon: IconName; href: Href; tone: "orange" | "green" | "sky" | "violet" | "red" | "amber" };
+export type Feature = { label: string; icon: IconName; href: Href; tone: "orange" | "green" | "sky" | "violet" | "red" | "amber"; /** Hidden while an admin has this switched off. */ control?: AppControl };
 
 const record = (resource: string) => ({ pathname: "/records/[resource]", params: { resource } }) as const;
 
@@ -13,10 +14,10 @@ export const features = {
   budgets: { label: "Budgets", icon: "speedometer", href: record("budgets"), tone: "amber" },
   goals: { label: "Savings", icon: "flag", href: record("goals"), tone: "green" },
   bills: { label: "Bills", icon: "receipt", href: record("bills"), tone: "red" },
-  scan: { label: "Upload", icon: "cloud-upload", href: "/scan", tone: "sky" },
+  scan: { label: "Upload", icon: "cloud-upload", href: "/scan", tone: "sky", control: "import_enabled" },
   rates: { label: "Exchange", icon: "cash", href: "/rates", tone: "sky" },
-  assistant: { label: "AI assistant", icon: "chatbubbles", href: "/ai", tone: "orange" },
-  insights: { label: "AI insights", icon: "bulb", href: "/insights", tone: "violet" },
+  assistant: { label: "AI assistant", icon: "chatbubbles", href: "/ai", tone: "orange", control: "ai_enabled" },
+  insights: { label: "AI insights", icon: "bulb", href: "/insights", tone: "violet", control: "ai_enabled" },
   recurring: { label: "Recurring", icon: "repeat", href: record("recurring"), tone: "violet" },
   attachments: { label: "Attachments", icon: "attach", href: record("attachments"), tone: "sky" },
   budgetCategories: { label: "Budget parts", icon: "layers", href: record("budget-categories"), tone: "amber" },

@@ -9,7 +9,8 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { View } from "react-native";
 import { ToastProvider } from "@/components/toast";
-import { Banner, Button } from "@/components/ui";
+import { Banner, Button, Empty } from "@/components/ui";
+import { checkAppStatus, useAppStatus } from "@/lib/app-status";
 import { SessionProvider, useSession } from "@/lib/session";
 import { ThemeProvider, useTheme } from "@/lib/theme";
 
@@ -18,6 +19,7 @@ void SplashScreen.preventAutoHideAsync();
 function Navigation() {
   const { user, checking, problem, retry, signOut } = useSession();
   const { colors, name } = useTheme();
+  const { maintenance_enabled: maintenance, maintenance_message: maintenanceMessage } = useAppStatus();
   const [fontsLoaded, fontError] = useFonts({ Geist_400Regular, Geist_500Medium, Geist_600SemiBold, Geist_700Bold });
   const ready = (fontsLoaded || Boolean(fontError)) && (!checking || Boolean(problem));
 
@@ -26,6 +28,15 @@ function Navigation() {
   }, [ready]);
 
   if (!ready) return null;
+  if (maintenance && !user?.is_admin) {
+    return (
+      <View style={{ flex: 1, justifyContent: "center", padding: 24, gap: 12, backgroundColor: colors.background }}>
+        <StatusBar style={name === "dark" ? "light" : "dark"} />
+        <Empty icon="construct" title="We’ll be right back" text={maintenanceMessage} />
+        <Button label="Try again" onPress={() => void checkAppStatus().then(retry)} />
+      </View>
+    );
+  }
   if (problem && !user) {
     return (
       <View style={{ flex: 1, justifyContent: "center", padding: 24, gap: 16, backgroundColor: colors.background }}>

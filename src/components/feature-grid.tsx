@@ -1,5 +1,6 @@
 import { router } from "expo-router";
 import { Pressable, View } from "react-native";
+import { useAppStatus } from "@/lib/app-status";
 import type { Feature } from "@/lib/features";
 import { useTheme, type Colors } from "@/lib/theme";
 import { IconTile, tap, Txt } from "./ui";
@@ -18,9 +19,10 @@ export function toneColors(colors: Colors, tone: Feature["tone"]): [string, stri
 /** Four services in a row, like the first screen of a bank app. */
 export function FeatureGrid({ items }: { items: Feature[] }) {
   const { colors } = useTheme();
+  const status = useAppStatus();
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", rowGap: 18 }}>
-      {items.map((item) => {
+      {items.filter(({ control }) => !control || status[control]).map((item) => {
         const [color, background] = toneColors(colors, item.tone);
         return (
           <Pressable

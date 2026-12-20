@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Logo } from "@/components/brand";
 import { Banner, Button, FieldLabel, Input, Segmented, Txt } from "@/components/ui";
 import { authApi, errorMessage } from "@/lib/api";
+import { useAppStatus } from "@/lib/app-status";
 import { useKeyboardHeight } from "@/lib/keyboard";
 import { useSession } from "@/lib/session";
 import { useTheme } from "@/lib/theme";
@@ -26,7 +27,8 @@ export default function SignIn() {
   /** The top is smaller while typing, so the button stays above the keyboard. */
   const keyboard = useKeyboardHeight();
   const typing = keyboard > 0;
-  const registering = mode === "register";
+  const { registration_enabled: canRegister } = useAppStatus();
+  const registering = canRegister && mode === "register";
 
   function switchMode(next: Mode) {
     if (Platform.OS !== "web") LayoutAnimation.configureNext(LayoutAnimation.create(220, "easeInEaseOut", "opacity"));
@@ -78,7 +80,7 @@ export default function SignIn() {
       </LinearGradient>
       <View style={{ flex: 1, paddingBottom: keyboard, marginTop: -28, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: colors.background, overflow: "hidden" }}>
         <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentContainerStyle={{ padding: 24, paddingBottom: insets.bottom + 24, gap: 16 }}>
-          <Segmented value={mode} onChange={switchMode} options={[{ value: "login", label: "Sign in" }, { value: "register", label: "Register" }]} />
+          {canRegister && <Segmented value={mode} onChange={switchMode} options={[{ value: "login", label: "Sign in" }, { value: "register", label: "Register" }]} />}
           {registering && (
             <FieldLabel label="Name" required>
               <Input value={name} onChangeText={setName} placeholder="e.g. Alex Morgan" autoComplete="name" textContentType="name" accessibilityLabel="Name" />

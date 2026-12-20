@@ -7,6 +7,7 @@ import { TransactionRow } from "@/components/transaction-row";
 import { Banner, Button, Card, Chip, Empty, IconButton, Input, Loading, Screen, Txt } from "@/components/ui";
 import { formatAccountMoney } from "@/lib/accounts";
 import { typeOf, useAccounts, useCategories, useTransactions, type TransactionType } from "@/lib/data";
+import { useAppStatus } from "@/lib/app-status";
 import { localDateKey, parseRecordDate } from "@/lib/dates";
 import { shareTransactions } from "@/lib/export-csv";
 import { dayTitle } from "@/lib/format";
@@ -37,6 +38,7 @@ function dayTotal(transactions: Transaction[], accounts: FinancialAccount[]): st
 export default function TransactionsScreen() {
   const user = useUser();
   const transactions = useTransactions(user.id);
+  const { import_enabled: importEnabled } = useAppStatus();
   const accounts = useAccounts();
   const categories = useCategories(user.id);
   const [search, setSearch] = useState("");
@@ -71,7 +73,7 @@ export default function TransactionsScreen() {
       title="Transactions"
       right={
         <>
-          <IconButton icon="cloud-upload-outline" label="Upload receipt" onPress={() => router.push("/scan")} />
+          {importEnabled && <IconButton icon="cloud-upload-outline" label="Upload receipt" onPress={() => router.push("/scan")} />}
           <IconButton icon="share-outline" label="Export CSV" onPress={exportCsv} />
         </>
       }

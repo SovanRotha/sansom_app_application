@@ -9,6 +9,7 @@ import { parseAmount, typedAmount } from "@/lib/amount";
 import { describeAccount, formatAccountMoney } from "@/lib/accounts";
 import { categoryEmoji } from "@/lib/category-icons";
 import { typeOf, useAccounts, useCategories, useTransactions, type TransactionType } from "@/lib/data";
+import { useAppStatus } from "@/lib/app-status";
 import { localDateKey } from "@/lib/dates";
 import { refreshQueries } from "@/lib/query";
 import { goBack } from "@/lib/go-back";
@@ -47,6 +48,7 @@ export default function AddTransaction() {
   const { colors, name: themeName } = useTheme();
   const user = useUser();
   const toast = useToast();
+  const { import_enabled: importEnabled } = useAppStatus();
   const accountsQuery = useAccounts();
   const categoriesQuery = useCategories(user.id);
   const transactionsQuery = useTransactions(user.id);
@@ -240,7 +242,7 @@ export default function AddTransaction() {
 
       {loadError && <Banner text={loadError} action={{ label: "Try again", onPress: () => void Promise.all([accountsQuery.reload(), categoriesQuery.reload()]) }} />}
 
-      <Button label="Upload receipt photo" icon="images-outline" kind="secondary" onPress={() => router.replace("/scan")} />
+      {importEnabled && <Button label="Upload receipt photo" icon="images-outline" kind="secondary" onPress={() => router.replace("/scan")} />}
 
       {recent.length > 0 && (
         <View style={{ gap: 8 }}>

@@ -16,6 +16,7 @@ import { aiApi, billRemindersApi, notificationsApi, type BillReminder } from "@/
 import { accountMovements, formatAccountMoney } from "@/lib/accounts";
 import { currencyTotals, useAccounts, useCategories, useTransactions } from "@/lib/data";
 import { localDateKey, parseRecordDate } from "@/lib/dates";
+import { useAppStatus, type AppControl } from "@/lib/app-status";
 import { homeFeatures } from "@/lib/features";
 import { dayMonth, formatNumber } from "@/lib/format";
 import { insightParts } from "@/lib/insights";
@@ -31,11 +32,11 @@ function greeting(): string {
   return hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 }
 
-const actions: { label: string; icon: IconName; href: Href }[] = [
+const actions: { label: string; icon: IconName; href: Href; control?: AppControl }[] = [
   { label: "Money in", icon: "arrow-down", href: { pathname: "/add", params: { type: "income" } } },
   { label: "Money out", icon: "arrow-up", href: { pathname: "/add", params: { type: "expense" } } },
   { label: "Transfer", icon: "swap-horizontal", href: { pathname: "/add", params: { type: "transfer" } } },
-  { label: "Upload", icon: "cloud-upload", href: "/scan" },
+  { label: "Upload", icon: "cloud-upload", href: "/scan", control: "import_enabled" },
 ];
 
 function dueText(bill: BillReminder): string {
@@ -59,6 +60,7 @@ export default function Home() {
   const [hidden, setHidden] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const focused = useIsFocused();
+  const status = useAppStatus();
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -162,7 +164,7 @@ export default function Home() {
 
         <View style={{ paddingHorizontal: GUTTER, marginTop: -50, gap: 22 }}>
           <Card style={{ flexDirection: "row", paddingVertical: 16, paddingHorizontal: 6, borderRadius: 24 }}>
-            {actions.map((action) => (
+            {actions.filter(({ control }) => !control || status[control]).map((action) => (
               <Pressable
                 key={action.label}
                 accessibilityRole="button"
@@ -180,6 +182,7 @@ export default function Home() {
               </Pressable>
             ))}
           </Card>
+          {status.announcement !== "" && <Banner tone="info" text={status.announcement} />}
 
           {error && <Banner text={error} action={{ label: "Try again", onPress: () => void refresh() }} />}
 
@@ -209,7 +212,7 @@ export default function Home() {
         </View>
 
         <View style={{ paddingHorizontal: GUTTER, marginTop: 22, gap: 22 }}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Ask the AI assistant about your money" onPress={() => router.push("/ai")} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
+          {status.ai_enabled && <Pressable accessibilityRole="button" accessibilityLabel="Ask the AI assistant about your money" onPress={() => router.push("/ai")} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
             <View style={{ borderRadius: 24, borderWidth: 1, borderColor: colors.tintBorder, backgroundColor: colors.tint, padding: 16, gap: 14 }}>
               <View style={{ flexDirection: "row", gap: 12 }}>
                 <Robot size={48} />
@@ -225,7 +228,7 @@ export default function Home() {
                 </View>
               </View>
             </View>
-          </Pressable>
+          </Pressable>}
 
           {dueBills.length > 0 && (
             <View style={{ gap: 10 }}>

@@ -6,10 +6,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Robot } from "@/components/brand";
 import { useShowMore } from "@/components/show-more";
 import { useToast } from "@/components/toast";
-import { Banner, IconButton, Loading, Sheet, tap, Txt, Button } from "@/components/ui";
+import { Banner, Empty, IconButton, Loading, Sheet, tap, Txt, Button } from "@/components/ui";
 import { aiApi, errorMessage, type AiConversation, type AiMessage } from "@/lib/api";
 import { confirm } from "@/lib/confirm";
 import { dateAndTime } from "@/lib/format";
+import { useAppStatus } from "@/lib/app-status";
 import { useAndroidKeyboardOpen, useKeyboardHeight } from "@/lib/keyboard";
 import { useQuery } from "@/lib/query";
 import { fonts, useTheme } from "@/lib/theme";
@@ -32,6 +33,7 @@ export default function AiScreen() {
   const { colors, name } = useTheme();
   const insets = useSafeAreaInsets();
   const toast = useToast();
+  const { ai_enabled: aiEnabled } = useAppStatus();
   const keyboard = useKeyboardHeight();
   const androidKeyboard = useAndroidKeyboardOpen();
   const tabBarHeight = 57 + Math.max(insets.bottom - 6, 6);
@@ -116,6 +118,14 @@ export default function AiScreen() {
         })
         .catch((caught: unknown) => setError(errorMessage(caught)));
     });
+  }
+
+  if (!aiEnabled) {
+    return (
+      <View style={{ flex: 1, justifyContent: "center", backgroundColor: colors.background }}>
+        <Empty icon="sparkles" title="Sansom AI is off" text="The AI assistant is turned off right now. Please try again later." />
+      </View>
+    );
   }
 
   const shownMessages = messages.filter((message) => message.role !== "system");
