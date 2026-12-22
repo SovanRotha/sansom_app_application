@@ -1,11 +1,16 @@
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 
-/** The rising line of the Sansom logo. */
+/** The Sansom logo: a stack of coins with a sprout. */
 export function Logo({ size = 48, color = "#ffffff", background = "rgba(255,255,255,0.16)" }: { size?: number; color?: string; background?: string }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 48 48" accessibilityLabel="Sansom">
-      <Rect width="48" height="48" rx="14" fill={background} />
-      <Path d="M12 32l8-8 5 5 11-12M28 17h8v8" stroke={color} strokeWidth="3.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    <Svg width={size} height={size} viewBox="0 0 120 120" accessibilityLabel="Sansom">
+      <Rect width="120" height="120" rx="30" fill={background} />
+      <Rect x="29" y="86" width="60" height="16" rx="8" fill={color} />
+      <Rect x="33" y="68" width="60" height="16" rx="8" fill={color} />
+      <Rect x="28" y="50" width="60" height="16" rx="8" fill={color} />
+      <Path d="M58 39C47 40 40 34 39 23c11-1 18 5 19 16Z" fill={color} />
+      <Path d="M58 35c1-10 8-17 20-17 0 11-8 18-20 17Z" fill={color} />
+      <Path d="M58 50V36" stroke={color} strokeWidth="5" strokeLinecap="round" />
     </Svg>
   );
 }
