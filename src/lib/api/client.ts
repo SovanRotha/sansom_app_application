@@ -70,6 +70,30 @@ export function getStorageUrl(path: string | null | undefined): string | null {
   return `${STORAGE_BASE_URL}/storage/${storagePath}`;
 }
 
+/** Tells the server which phone or tablet this is, for the sign-in history admins see. Names only, no identifiers. */
+const DEVICE_HEADER = (() => {
+  const type =
+    Device.deviceType === Device.DeviceType.PHONE
+      ? "phone"
+      : Device.deviceType === Device.DeviceType.TABLET
+        ? "tablet"
+        : Device.deviceType === Device.DeviceType.DESKTOP
+          ? "computer"
+          : "other";
+  const clean = (value: string | null | undefined) => (value ?? "").replace(/[;=\r\n]/g, " ").trim();
+  const os = clean([Device.osName, Device.osVersion].filter(Boolean).join(" "));
+  const version = clean(Constants.expoConfig?.version);
+
+  return [
+    `type=${type}`,
+    clean(Device.modelName) && `model=${clean(Device.modelName)}`,
+    os && `os=${os}`,
+    `app=Sansom app${version ? ` ${version}` : ""}`,
+  ]
+    .filter(Boolean)
+    .join("; ");
+})();
+
 export async function apiRequest<T>(
   path: string,
   { body, auth = true, headers, ...options }: RequestOptions = {},
@@ -83,6 +107,7 @@ export async function apiRequest<T>(
       ...options,
       headers: {
         Accept: "application/json",
+        ...(Platform.OS === "web" ? {} : { "X-Sansom-Device": DEVICE_HEADER }),
         ...(body !== undefined && !isFormData ? { "Content-Type": "application/json" } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(headers as Record<string, string> | undefined),
