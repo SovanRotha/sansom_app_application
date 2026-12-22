@@ -166,6 +166,7 @@ export type NotificationPreferences = {
   budget_alerts: boolean;
   savings_reminders: boolean;
   monthly_summary: boolean;
+  activity_alerts: boolean;
   telegram_enabled: boolean;
   telegram_linked: boolean;
   created_at: string;
@@ -338,6 +339,8 @@ export type Goal = {
   current_amount: string;
   target_date: string | null;
   status: string;
+  /** "milestones" reminds at 25/50/75/100% and as the date gets close; "daily" on each day nothing was saved. */
+  reminder_mode?: "milestones" | "daily";
   description: string | null;
   icon: string | null;
   color: string | null;
